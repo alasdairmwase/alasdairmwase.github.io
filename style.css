@@ -940,3 +940,118 @@ html[data-theme="dark"] .seg-pill { background: var(--gold); }
 .opt.on .opt-tick::after { opacity: 1; transform: translate(-50%, -50%) rotateZ(40deg) scale(1); }
 .opt:hover:not(.on) .opt-tick { border-color: var(--red); }
 .sum-form .float label, .float label { display: block; width: auto; min-width: 0; right: auto; flex-direction: row; }
+
+
+/* =====================================================================
+   Clients + employers update (Dec 2026)
+   Interactive pieces adapted from Uiverse.io (MIT licence), in brand colours.
+   ===================================================================== */
+
+/* Intro: once per visit, and it clears itself even if JavaScript fails */
+.no-intro .page-loader { display: none; }
+.page-loader { animation: introOut .5s 2s cubic-bezier(.76,0,.24,1) forwards; }
+@keyframes introOut { to { transform: translateY(-105%); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .page-loader { display: none; } }
+
+/* Hero: headline stays clear of the portrait */
+@media (min-width: 761px) {
+  .hero-title { font-size: clamp(60px, 8.4vw, 108px); }
+  .hero-panel { width: min(48%, 540px); }
+  .hero-portrait { width: clamp(330px, 42vw, 580px); right: 0; }
+}
+.hero-panel { position: relative; z-index: 3; }
+.hero > .hero-panel { z-index: 3; }
+@media (max-width: 760px) { .hero-stamp { display: none; } .hero-intro { max-width: none; } }
+.aud-panel { display: none; margin-top: 16px; }
+.hero:has(input[value="project"]:checked) .aud-panel[data-audience="project"],
+.hero:has(input[value="role"]:checked) .aud-panel[data-audience="role"] { display: block; animation: panelIn .35s ease; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
+.aud-panel p { margin: 0 0 18px; font-size: 15px; line-height: 1.55; }
+.aud-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.hero .button { min-width: 0; font-size: 12px; }
+
+/* --- Radio choices: from Uiverse.io by nazar-gavrylyk (fast-turtle-85) --- */
+.pill-radio { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pill-radio legend { padding: 0; margin-bottom: 9px; font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--blue); }
+.pill-radio label, .contact-form .pill-radio label { position: relative; isolation: isolate; display: flex; align-items: center; gap: 11px; min-height: 46px; margin: 0; padding: 0 18px 0 15px; cursor: pointer; font-family: var(--font); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--navy); }
+.pill-radio label::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 10px; border: 2px solid var(--line); background: var(--paper); transition: background .3s, border-color .3s, transform .3s cubic-bezier(.68,-.55,.265,1.55); }
+.pill-radio label:hover::before { border-color: var(--blue); }
+.pill-radio label:has(input:checked)::before { border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--paper)); transform: scale(1.02); }
+.pill-radio label:has(input:focus-visible)::before { outline: 2px solid var(--gold); outline-offset: 3px; }
+.pill-radio input[type="radio"] { appearance: none; flex: none; width: 17px; height: 17px; margin: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #7d8a9b; outline: none; }
+.pill-radio input[type="radio"]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; transform: scale(0); transition: transform .15s; }
+.pill-radio input[type="radio"]:checked { background: var(--red); animation: radioPulse .7s; }
+.pill-radio input[type="radio"]:checked::before { transform: scale(1); }
+@keyframes radioPulse { 0% { box-shadow: 0 0 0 0 rgba(230,47,49,.45); } 70%, 100% { box-shadow: 0 0 0 9px rgba(230,47,49,0); } }
+.contact-form .reason { margin: 20px 0 6px; }
+
+/* --- CV button: from Uiverse.io by barisdogansutcu (little-penguin-13) --- */
+.cv-btn { position: relative; z-index: 1; display: inline-block; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; }
+.cv-docs { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px; border-radius: 8px; background: #11253e; border: 1px solid rgba(255,255,255,.22); }
+.cv-tray { position: absolute; inset: 0; z-index: 0; max-width: 90%; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 0 0 8px 8px; background: var(--gold); color: #11253e; transition: transform .5s cubic-bezier(.77,0,.175,1); }
+.cv-btn:hover .cv-tray, .cv-btn:focus-visible .cv-tray { transform: translateY(78%); }
+.cv-tray svg { margin-top: 10px; }
+.cv-tray polyline, .cv-tray line { animation: cvDrop 1s infinite; }
+@keyframes cvDrop { 50% { transform: translateY(-12%); } }
+
+/* --- Project cards: from Uiverse.io by gharsh11032000 (tricky-cheetah-78) --- */
+.reveal-card { display: block; min-width: 0; }
+.rc-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px; background: var(--soft); transition: transform .6s cubic-bezier(.23,1,.32,1), box-shadow .6s; }
+.rc-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.rc-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 26px; background: rgba(17,37,62,.93); color: #fff; opacity: 0; transform: rotate(-45deg); transition: all .6s cubic-bezier(.23,1,.32,1); }
+.rc-content p { margin: 0; font-size: 18px; line-height: 1.5; }
+.rc-go { font-size: 12px; font-weight: 600; letter-spacing: .1em; color: #dcbd76; }
+.reveal-card:is(:hover, :focus-visible) .rc-media { transform: rotate(-1.5deg) scale(1.02); box-shadow: 0 14px 28px rgba(17,37,62,.25); }
+.reveal-card:is(:hover, :focus-visible) .rc-content { opacity: 1; transform: rotate(0); }
+.reveal-card .card-foot { gap: 12px; }
+.reveal-card .card-foot small { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--blue); text-align: right; }
+@media (hover: none) {
+  .reveal-card { display: flex; flex-direction: column; }
+  .rc-media { display: contents; }
+  .reveal-card .card-foot { order: 1; } .rc-content { order: 2; }
+  .rc-media img { height: auto; aspect-ratio: 4 / 5; border-radius: 10px; }
+  .rc-content { position: static; opacity: 1; transform: none !important; background: none; color: inherit; padding: 14px 2px 0; gap: 8px; }
+  .rc-content p { font-size: 15px; } .rc-go { color: var(--red); }
+  .reveal-card:is(:hover, :focus-visible) .rc-media { transform: none; box-shadow: none; }
+}
+.work-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 34px; }
+.work-links .eyebrow { margin-right: 8px; }
+
+/* --- Social icons: from Uiverse.io by vikas7754 (evil-mule-52) --- */
+.stack-social { list-style: none; display: flex; flex-wrap: wrap; gap: 22px; margin: 0; padding: 18px 20px 30px 0; }
+.contact-details .stack-social { padding-bottom: 48px; }
+.stack-icon { --c: var(--blue); position: relative; display: block; color: var(--c); }
+.stack-linkedin { --c: #0a66c2; } .stack-whatsapp { --c: #128c4b; } .stack-instagram { --c: #c13584; } .stack-email { --c: var(--red); }
+html[data-theme="dark"] .stack-linkedin { --c: #6cb2f5; } html[data-theme="dark"] .stack-whatsapp { --c: #4fd08a; } html[data-theme="dark"] .stack-instagram { --c: #f08bc0; } html[data-theme="dark"] .stack-email { --c: #ff7c7e; }
+.stack-layer { display: block; width: 50px; height: 50px; transition: transform .3s; }
+.stack-layer i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid var(--c); border-radius: 8px; transition: transform .3s, opacity .3s; }
+.stack-layer i:last-child { background: var(--paper); }
+.stack-layer svg { width: 23px; height: 23px; }
+.stack-icon:is(:hover, :focus-visible) .stack-layer { transform: rotate(-35deg) skew(20deg); }
+.stack-icon:is(:hover, :focus-visible) i:nth-child(1) { opacity: .25; }
+.stack-icon:is(:hover, :focus-visible) i:nth-child(2) { opacity: .5; transform: translate(5px, -5px); }
+.stack-icon:is(:hover, :focus-visible) i:nth-child(3) { opacity: .75; transform: translate(10px, -10px); }
+.stack-icon:is(:hover, :focus-visible) i:nth-child(4) { transform: translate(15px, -15px); }
+.stack-label { position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--navy); }
+
+/* At a glance */
+.glance { padding-bottom: clamp(48px, 6vw, 88px); }
+.glance-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 40px; }
+.glance-head h2 { margin: 14px 0 26px; font-size: clamp(32px, 4vw, 52px); line-height: 1; letter-spacing: -.04em; }
+.glance-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 0; padding-top: 24px; border-top: 2px solid var(--navy); }
+.glance-grid dt { font-family: var(--display); font-size: 25px; font-weight: 700; letter-spacing: -.03em; }
+.glance-grid dd { margin: 7px 0 0; font-size: 14px; line-height: 1.55; }
+
+/* Project stories */
+.story { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 52px); padding-top: clamp(32px, 4vw, 52px); }
+.story-col { border-top: 3px solid var(--red); padding-top: 16px; }
+.story-col:nth-child(2) { border-color: var(--gold); } .story-col:nth-child(3) { border-color: var(--blue); }
+.story-col h2 { margin: 0 0 10px; font-family: var(--font); font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.story-col p { margin: 0; font-size: 16px; line-height: 1.6; }
+@media (max-width: 860px) { .story { grid-template-columns: 1fr; } .glance-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Contact: two ways to send */
+.send-choices { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.send-choices .send-inline { flex: 1 1 215px; justify-content: center; margin-top: 0; }
+.send-wa { background: #117a41; }
+.send-wa:hover { box-shadow: 0 10px 22px rgba(17,122,65,.3); }

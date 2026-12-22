@@ -8,11 +8,13 @@
 
   // Short branded page transition. Content remains accessible if JS is unavailable.
   const loader = document.querySelector(".page-loader");
-  window.addEventListener("load", () => {
-    window.setTimeout(() => loader?.classList.add("is-hidden"), 180);
-  });
-  if (loader) {
-    window.setTimeout(() => loader.classList.add("is-hidden"), 1800);
+  // Shown once per visit (see the inline script in <head>); never waits for images.
+  window.setTimeout(() => loader?.classList.add("is-hidden"), 500);
+
+  // Shareable employer link: index.html?for=role opens with "Fill a role" selected.
+  if (new URLSearchParams(window.location.search).get("for") === "role") {
+    const role = document.querySelector('input[name="audience"][value="role"]');
+    if (role) role.checked = true;
   }
 
   // Mobile navigation.
@@ -58,37 +60,63 @@
   // Portfolio category filter.
   const filterButtons = document.querySelectorAll("[data-filter]");
   const workCards = document.querySelectorAll(".work-card[data-category]");
+  const applyFilter = (selected) => {
+    filterButtons.forEach((item) => {
+      const active = item.dataset.filter === selected;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    // A project can sit in several categories, e.g. data-category="design marketing".
+    workCards.forEach((card) => {
+      const show = selected === "all" || card.dataset.category.split(" ").includes(selected);
+      card.classList.toggle("is-hidden", !show);
+    });
+  };
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const selected = button.dataset.filter;
-      filterButtons.forEach((item) => {
-        const active = item === button;
-        item.classList.toggle("active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
-      workCards.forEach((card) => {
-        const show = selected === "all" || card.dataset.category === selected;
-        card.classList.toggle("is-hidden", !show);
-      });
+      applyFilter(button.dataset.filter);
+      window.history.replaceState(null, "", button.dataset.filter === "all" ? window.location.pathname : "#" + button.dataset.filter);
     });
   });
+  // work.html#design opens with that category already chosen.
+  const filterFromHash = () => {
+    const wanted = window.location.hash.slice(1);
+    if (!Array.from(filterButtons).some((item) => item.dataset.filter === wanted)) return;
+    applyFilter(wanted);
+    document.querySelector("#projects")?.scrollIntoView({ behavior: "instant" });
+  };
+  if (filterButtons.length) {
+    filterFromHash();
+    window.addEventListener("hashchange", filterFromHash);
+  }
 
-  // The static GitHub Pages version uses the visitor's email app; no backend is needed.
+  // Contact form: static hosting has no backend, so the message opens in WhatsApp or the email app.
   const contactForm = document.querySelector("#contact-form");
-  contactForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!contactForm.reportValidity()) return;
-    const formData = new FormData(contactForm);
-    const name = String(formData.get("name") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const subject = String(formData.get("subject") || "Portfolio enquiry").trim();
-    const message = String(formData.get("message") || "").trim();
-    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    const mailto = `mailto:alasdairmwase@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  if (contactForm) {
     const note = document.querySelector("#form-note");
-    if (note) note.textContent = "Your email app should open with the message prepared. Review it and press Send to deliver it.";
-    window.location.href = mailto;
-  });
+    const read = () => {
+      const data = new FormData(contactForm);
+      const value = (key) => String(data.get(key) || "").trim();
+      return { name: value("name"), email: value("email"), reason: value("reason"), message: value("message") };
+    };
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!contactForm.reportValidity()) return;
+      const { name, email, reason, message } = read();
+      const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+      if (note) note.textContent = "Your email app should open with the message ready. Press Send there to deliver it. Nothing opened? Use WhatsApp instead.";
+      window.location.href = `mailto:alasdairmwase@gmail.com?subject=${encodeURIComponent(`${reason} from ${name}`)}&body=${encodeURIComponent(body)}`;
+    });
+    document.querySelector("#send-whatsapp")?.addEventListener("click", () => {
+      // WhatsApp already identifies the sender, so an email address is optional here.
+      const needed = [contactForm.elements.name, contactForm.elements.message];
+      if (!needed.every((field) => field.reportValidity())) return;
+      const { name, email, reason, message } = read();
+      const text = [`Hi Ronn, I'm ${name}.`, `*${reason}*`, "", message, email ? `\nEmail: ${email}` : ""].join("\n").trim();
+      if (note) note.textContent = "WhatsApp should open with the message ready. Press Send there to deliver it.";
+      window.open(`https://wa.me/265994517222?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+  }
 })();
 
 // Gallery lightbox on project pages.
